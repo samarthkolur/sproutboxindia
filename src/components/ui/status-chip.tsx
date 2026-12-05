@@ -10,7 +10,7 @@ const TONE_CLASSES: Record<Tone, string> = {
   good: "bg-good-soft text-good",
   watch: "bg-watch-soft text-watch",
   risk: "bg-risk-soft text-risk",
-  neutral: "bg-inset text-ink-soft",
+  neutral: "bg-inset text-ink-soft dark:bg-ink/10", // dark inset is near-black: tint instead
   strong: "bg-brand text-brand-ink", // "New" style: the one solid chip
   info: "bg-leaf-soft text-ink",
 };

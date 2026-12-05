@@ -47,7 +47,7 @@ export function StatTile({
   );
 
   const classes = cn(
-    "block rounded-tile border border-white/50 p-4 shadow-panel backdrop-blur-[2px] dark:border-white/5",
+    "block rounded-tile border border-edge p-4 shadow-panel backdrop-blur-[2px]",
     TINT[tone],
     href && "transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
     className

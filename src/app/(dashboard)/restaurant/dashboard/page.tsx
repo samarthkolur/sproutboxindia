@@ -220,7 +220,7 @@ export default async function RestaurantDashboard() {
             <li key={crop}>
               <Link
                 href={`/restaurant/order/new?crop=${crop}`}
-                className="group block overflow-hidden rounded-tile border border-white/50 bg-panel/55 shadow-panel transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                className="group block overflow-hidden rounded-tile border border-edge bg-panel/55 shadow-panel transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
               >
                 <div className="relative h-24 bg-inset">
                   <Image src={CROP_IMAGES[crop]} alt="" fill sizes="(min-width: 1024px) 15vw, 45vw" className="object-cover" />

@@ -27,7 +27,7 @@ export function Timeline({ items, className }: { items: TimelineItem[]; classNam
             <span
               className={cn(
                 "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-micro font-semibold",
-                item.state === "done" && "bg-leaf text-white",
+                item.state === "done" && "bg-leaf text-on-color",
                 item.state === "current" && "bg-brand text-brand-ink ring-4 ring-brand/15",
                 item.state === "upcoming" && "bg-inset text-ink-muted",
                 item.state === "step" && "bg-leaf-soft text-ink"

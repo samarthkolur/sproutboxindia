@@ -32,6 +32,8 @@
   --c-risk: 168 62 50;
   --c-risk-soft: 245 222 217;
   --c-shadow: 30 60 40;
+  --c-on-color: 255 255 255;   /* text on leaf / risk fills */
+  --edge: rgb(255 255 255 / 0.5); /* light top edge on tiles */
   --radius: 0.625rem;
   --sidebar: rgb(var(--c-panel-solid));
   --sidebar-foreground: rgb(var(--c-ink));
@@ -65,6 +67,8 @@
   --c-risk: 232 130 115;
   --c-risk-soft: 58 35 31;
   --c-shadow: 0 0 0;
+  --c-on-color: 14 31 21;       /* the dark fills are pale, so text goes dark */
+  --edge: rgb(255 255 255 / 0.06);
 }
 
 body {

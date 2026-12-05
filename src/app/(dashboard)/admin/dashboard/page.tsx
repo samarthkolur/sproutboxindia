@@ -48,7 +48,7 @@ export default async function AdminDashboard() {
                 <Link
                   href={step.href}
                   className={cn(
-                    "group flex h-full flex-col rounded-tile border border-white/50 p-4 shadow-panel transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
+                    "group flex h-full flex-col rounded-tile border border-edge p-4 shadow-panel transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
                     count > 0 ? "bg-watch-soft/80" : "bg-panel/55"
                   )}
                 >

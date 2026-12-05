@@ -17,7 +17,7 @@ export function WizardStepper({ steps, current }: { steps: string[]; current: nu
             <span
               className={cn(
                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-micro font-semibold transition-colors",
-                done && "bg-leaf text-white",
+                done && "bg-leaf text-on-color",
                 active && "bg-brand text-brand-ink ring-4 ring-brand/15",
                 !done && !active && "bg-inset text-ink-muted"
               )}

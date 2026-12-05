@@ -22,6 +22,8 @@ const config: Config = {
         },
         inset: c("inset"),
         hairline: c("hairline"),
+        edge: "var(--edge)", // already carries its alpha, per theme
+        "on-color": c("on-color"),
         ink: {
           DEFAULT: c("ink"),
           soft: c("ink-soft"),

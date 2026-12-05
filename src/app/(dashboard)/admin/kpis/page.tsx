@@ -13,7 +13,7 @@ const TONE = { met: "leaf", below: "watch", nodata: "leaf" } as const;
 
 function Card({ card }: { card: KpiCard }) {
   return (
-    <li className={cn("flex flex-col rounded-tile border border-white/50 p-4 shadow-panel backdrop-blur-[2px] dark:border-white/5", TINT[card.verdict])}>
+    <li className={cn("flex flex-col rounded-tile border border-edge p-4 shadow-panel backdrop-blur-[2px]", TINT[card.verdict])}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-ink-soft">{card.name}</p>
         <span className={cn("shrink-0 text-micro font-medium", card.verdict === "met" ? "text-good" : card.verdict === "below" ? "text-watch" : "text-ink-muted")}>{VERDICT[card.verdict]}</span>

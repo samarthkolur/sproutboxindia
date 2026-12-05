@@ -44,7 +44,7 @@ export function Meter({
         style={{ width: `${percent}%` }}
       />
       {size === "thick" && percent >= 12 ? (
-        <span className="absolute inset-y-0 left-3 flex items-center text-micro font-medium tabular-nums text-white">
+        <span className="absolute inset-y-0 left-3 flex items-center text-micro font-medium tabular-nums text-on-color">
           {Math.round(percent)}%
         </span>
       ) : null}
