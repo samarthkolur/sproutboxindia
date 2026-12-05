@@ -69,7 +69,7 @@ export function BarPairChart({
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(index)}
                 onBlur={() => setActive(null)}
-                className="relative flex h-full min-w-0 flex-1 flex-col outline-none"
+                className="relative flex h-full min-w-0 flex-1 flex-col rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
               >
                 <div className="relative flex-1 pb-0">
                   {/* ghost track */}
