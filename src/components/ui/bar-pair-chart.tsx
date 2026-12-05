@@ -96,7 +96,16 @@ export function BarPairChart({
                     </div>
                   )}
                 </div>
-                <span className={cn("h-6 truncate pt-1.5 text-center text-micro", isActive ? "font-medium text-ink" : "text-ink-muted")}>
+                {/* Labels may overflow their column (centred, not cut to "10 …"). On
+                    phones a dense series labels every other bar; the table and
+                    tooltip still name every one. */}
+                <span
+                  className={cn(
+                    "flex h-6 justify-center whitespace-nowrap pt-1.5 text-micro",
+                    isActive ? "font-medium text-ink" : "text-ink-muted",
+                    data.length > 6 && index % 2 === 1 && !isActive && "max-sm:invisible"
+                  )}
+                >
                   {datum.label}
                 </span>
               </div>
