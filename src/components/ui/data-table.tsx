@@ -9,10 +9,11 @@ export interface Column<T> {
   className?: string;
   /**
    * How the column appears in the mobile card list:
-   * "title" (the card heading, link target), "meta" (label: value row), "hidden".
-   * Default: first column = title, the rest = meta.
+   * "title" (the card heading, link target), "meta" (label: value row),
+   * "actions" (an unlabelled row of controls under the card), "hidden".
+   * Default: first column = title, a column keyed "actions" = actions, the rest = meta.
    */
-  mobile?: "title" | "meta" | "hidden";
+  mobile?: "title" | "meta" | "actions" | "hidden";
 }
 
 export interface DataTableSelection {
@@ -57,6 +58,7 @@ export function DataTable<T>({
     0,
     columns.findIndex((column) => column.mobile === "title")
   );
+  const isActions = (column: Column<T>) => column.mobile === "actions" || (!column.mobile && column.key === "actions");
   const allSelected = selection ? rows.length > 0 && rows.every((row) => selection.selected.has(rowKey(row))) : false;
 
   return (
@@ -175,7 +177,7 @@ export function DataTable<T>({
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                 {columns.map((column, index) => {
-                  if (index === titleIndex || column.mobile === "hidden") return null;
+                  if (index === titleIndex || column.mobile === "hidden" || isActions(column)) return null;
                   return (
                     <div key={column.key} className="min-w-0">
                       <dt className="text-micro text-ink-muted">{column.header}</dt>
@@ -184,6 +186,12 @@ export function DataTable<T>({
                   );
                 })}
               </dl>
+              {columns.filter(isActions).map((column) => (
+                // Above the stretched row link, and gone when the cell renders nothing.
+                <div key={column.key} className="relative z-10 flex flex-wrap items-center gap-2 pt-1 empty:hidden">
+                  {column.cell(row)}
+                </div>
+              ))}
             </li>
           );
         })}

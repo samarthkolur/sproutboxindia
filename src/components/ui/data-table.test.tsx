@@ -66,6 +66,19 @@ describe("DataTable", () => {
     expect(within(card).getByText("City")).toBeInTheDocument();
   });
 
+  it("puts the actions column under the mobile card without a label, and drops it when empty", () => {
+    const cols: Column<Row>[] = [
+      ...columns,
+      { key: "actions", header: "Actions", cell: (r) => (r.score > 70 ? <button type="button">Verify</button> : null) },
+    ];
+    const { container } = render(<DataTable caption="x" columns={cols} rows={rows} rowKey={(r) => r.id} />);
+    const [first, second] = Array.from(container.querySelectorAll("ul > li")) as HTMLElement[];
+    expect(within(first).queryByText("Actions")).not.toBeInTheDocument();
+    expect(within(first).getByRole("button", { name: "Verify" }).parentElement).toHaveClass("relative", "z-10");
+    expect(within(second).queryByRole("button")).not.toBeInTheDocument();
+    expect(second.querySelector("dl + div")).toBeEmptyDOMElement();
+  });
+
   it("shows the empty state instead of an empty table", () => {
     render(
       <DataTable caption="Growers" columns={columns} rows={[]} rowKey={(r) => r.id} empty={<p>No growers yet</p>} />
