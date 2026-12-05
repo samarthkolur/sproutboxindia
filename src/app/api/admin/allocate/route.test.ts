@@ -11,7 +11,7 @@ const db = vi.hoisted(() => {
     prisma: {
       productionPlan: { findUnique: vi.fn() },
       grower: { findMany: vi.fn() },
-      $transaction: vi.fn(async (fn: (t: typeof tx) => unknown, _opts?: unknown) => fn(tx)),
+      $transaction: vi.fn<(fn: (t: typeof tx) => unknown, opts?: unknown) => Promise<unknown>>(async (fn) => fn(tx)),
     },
   };
 });
