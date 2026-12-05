@@ -62,6 +62,10 @@ export function uiSplitTarget(opts: {
 }): string | null {
   const exp = opts.experiment ?? UI_SPLIT;
   if (opts.isBot || opts.isLoggedIn || !isEntryPage(opts.pathname)) return null;
+  // A login page reached by being bounced from a protected page
+  // (?callbackUrl=...) stays here. Moving it across deployments, which keep
+  // separate sessions, is how a redirect loop between the two sites starts.
+  if (new URLSearchParams(opts.search).has("callbackUrl")) return null;
 
   const known = exp.variants.some((v) => v.key === opts.forced);
   const variant = known ? opts.forced : assignVariant(exp, opts.visitorId);
