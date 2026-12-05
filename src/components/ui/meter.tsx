@@ -2,6 +2,15 @@ import { cn } from "@/lib/utils";
 
 type MeterTone = "leaf" | "brand" | "watch" | "risk";
 
+// Label colour per fill: white on the light leaf green is only 3.2:1, so
+// that one takes ink in light; the dark fills are pale and take on-color.
+const LABEL: Record<MeterTone, string> = {
+  leaf: "text-ink dark:text-on-color",
+  brand: "text-brand-ink",
+  watch: "text-on-color",
+  risk: "text-on-color",
+};
+
 const FILL: Record<MeterTone, string> = {
   leaf: "bg-leaf",
   brand: "bg-brand",
@@ -44,7 +53,7 @@ export function Meter({
         style={{ width: `${percent}%` }}
       />
       {size === "thick" && percent >= 12 ? (
-        <span className="absolute inset-y-0 left-3 flex items-center text-micro font-medium tabular-nums text-on-color">
+        <span className={cn("absolute inset-y-0 left-3 flex items-center text-micro font-medium tabular-nums", LABEL[tone])}>
           {Math.round(percent)}%
         </span>
       ) : null}

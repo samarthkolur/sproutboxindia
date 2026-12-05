@@ -20,14 +20,14 @@
   --c-hairline: 205 219 200;    /* #CDDBC8 */
   --c-ink: 34 42 36;            /* #222A24 */
   --c-ink-soft: 74 87 78;       /* #4A574E */
-  --c-ink-muted: 92 107 97;     /* #5C6B61  >= 4.5:1 on panel */
+  --c-ink-muted: 86 100 91;     /* #56645B  >= 4.5:1 on panel, inset and watch-soft */
   --c-brand: 43 54 42;          /* #2B362A charcoal */
   --c-brand-ink: 255 255 255;
   --c-leaf: 102 156 94;         /* #669C5E */
   --c-leaf-soft: 212 232 207;   /* #D4E8CF */
   --c-good: 47 110 62;
   --c-good-soft: 212 232 207;
-  --c-watch: 153 94 28;         /* #995E1C */
+  --c-watch: 140 85 24;         /* #8C5518  4.8:1 on watch-soft (chip text) */
   --c-watch-soft: 243 227 200;
   --c-risk: 168 62 50;
   --c-risk-soft: 245 222 217;
@@ -55,7 +55,7 @@
   --c-hairline: 58 74 61;
   --c-ink: 234 242 236;
   --c-ink-soft: 183 197 187;
-  --c-ink-muted: 143 163 150;   /* #8FA396 */
+  --c-ink-muted: 155 175 162;   /* #9BAFA2  >= 4.5:1 on panels over the glow */
   --c-brand: 110 223 161;       /* #6EDFA1 mint */
   --c-brand-ink: 14 31 21;
   --c-leaf: 115 225 168;
@@ -145,6 +145,15 @@ canvas {
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+    /* Popovers, sheets and hover lifts appear in place instead of moving. */
+    .animate-sheet-in {
+      animation: none;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
     }
   }
 }
