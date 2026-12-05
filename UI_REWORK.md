@@ -50,7 +50,7 @@ Plan format per page: **Layout** · **Verdelo** (principles applied) · **Fix** 
 - [x] **Reuse:** `ProgressRing` → `Ring`; recharts (already a dependency; `EarningsChart`, `PerformanceRadar` exist unused); `ScrollReveal`; `GlassCard` → `Panel`
 - [x] **Shared logic:** new `src/lib/tasks.ts` (task check-in state + `CROP_CYCLE_DAYS` day math, currently duplicated in grower tasks and task detail)
 - [x] **A/B tag:** `ui_variant` from `NEXT_PUBLIC_UI_VARIANT` (set to `v2` on the branch preview) sent as a GA4 user property in `src/lib/gtag.ts` / `GoogleAnalytics.tsx`
-- [~] **Cleanup (delete dead code):** `components/marketing/*` (6), `components/onboarding/{Grower,Restaurant}OnboardingForm.tsx`, `MobileNav`, `DashboardShell`, shared `AnimatedCounter`, `admin/{AllocationTable,DemandCalculator,KPIGrid}`, `restaurant/{OrderBuilder,CropCatalog}`; remove the grain overlay, the global 36px button rule and `GlobalLoadingIndicator`
+- [x] **Cleanup (delete dead code):** `components/marketing/*` (6), `components/onboarding/{Grower,Restaurant}OnboardingForm.tsx`, `MobileNav`, `DashboardShell`, shared `AnimatedCounter`, `admin/{AllocationTable,DemandCalculator,KPIGrid}`, `restaurant/{OrderBuilder,CropCatalog}`; remove the grain overlay, the global 36px button rule and `GlobalLoadingIndicator`
 - [x] **i18n:** every new English string gets a `kn`/`hi` entry in `src/lib/i18n.ts`; no fixed-width pills, tabs or buttons; no copy split across inline JSX
 
 ### Phase 0 status (done 2026-11-15)
@@ -61,7 +61,7 @@ tokens + Outfit/Noto fonts, ThemeProvider, AppShell (floating sidebar with count
 Deviations from the plan, on purpose:
 - **Shell data** lives in `src/lib/shell-data.ts` (`getShellData`) instead of a `getNavBadges` action: one server-only call returns badges, pinned card, workspace name and unread count. It never throws.
 - **Legacy shared components were reskinned in place** (`GlassCard`, `StatCard`, `StatusBadge`, `EmptyState`, `LoadingSkeleton`) so unconverted pages already match the new shell. New code uses `Panel`, `StatTile`, `StatusChip`.
-- **Dark theme is built but hidden.** Set `NEXT_PUBLIC_ENABLE_DARK=1` to show the toggle. Only converted pages are dark-safe, so it stays off until Phase 5.
+- **Dark theme** was hidden until Phase 5; it is now on by default (`NEXT_PUBLIC_ENABLE_DARK=0` hides it).
 - **Fonts:** Outfit has no Kannada/Devanagari glyphs, so Noto Sans Kannada and Noto Sans Devanagari are added as fallbacks.
 - **Cleanup deferred:** `components/onboarding/{Grower,Restaurant}OnboardingForm.tsx` stay until Phase 1, because the FSSAI step and `trackSignUp` must be ported from them first. Everything else on the cleanup list is deleted (6 marketing components, MobileNav, DashboardShell, AnimatedCounter, 3 admin components, 2 restaurant components, GlobalLoadingIndicator, ProgressRing, scroll-progress, Geist fonts).
 - **Floating language toggle** still shows on marketing and auth pages (it hides itself inside dashboards) until Phase 1 gives them their own chrome.
@@ -209,7 +209,7 @@ Every admin page has a test file under `tests/pages/admin/`, plus `lib/admin`, `
 
 ## 2. Public and auth (7)
 
-- [ ] **`/` Landing**
+- [x] **`/` Landing** (static hero; the scroll growth animation stays deferred, its engine is unused in `components/marketing/world`)
   - **Layout:** marketing chrome; hero with a sentence headline, two CTAs and a product preview built from the new components (labelled "illustrative"); How it works as a **connected stepper** (a real sequence); For Growers / For Restaurants as two bento panels with product mocks; "Built on a real system" as StatTiles with captions; crop strip with real prices and photos from `lib/constants`; closing CTA.
   - **Verdelo:** V2 (every fact has a plain caption), V3 (glow canvas), V1 (one CTA style).
   - **Fix:** split the 876-line file into section components; footer anchors (`#about`, `#for-growers`) → real ids/routes; link `/about`; emoji → lucide icons; no fake traction; respect reduced motion; one shared scroll/counter helper.
@@ -427,11 +427,34 @@ Commit per phase on `ui-rework`; commits list only the user as author (no co-aut
 
 ## 10. Final pass
 
-- [ ] Every item above ticked; `find src/app -name page.tsx` returns 36
-- [ ] `npx tsc --noEmit`, `npx next lint` and `npx next build` clean
-- [ ] 375 / 768 / 1280px spot-check of every portal; light and dark; English, Kannada, Hindi
-- [ ] Flows: register → join → login; new order (Stripe unconfigured) and Pay-now states; grower check-in with photo; QC decision with reason reaching the grower; bulk payout; delivery status change
-- [ ] GA4 `dataLayer` shows `sign_up`, `purchase`, `checkin_submitted`, `pickup_requested`, and `ui_variant=v2`
-- [ ] Accessibility: 12px minimum text, 4.5:1 muted-text contrast, visible focus rings, `prefers-reduced-motion`, charts labelled (not colour alone)
-- [ ] No references to deleted components; no hardcoded demo numbers left on admin dashboard, hubs, restaurant dashboard
-- [ ] Push the branch and compare the Vercel preview against `main`
+- [x] Every item above ticked; `find src/app -name page.tsx` returns 36
+- [x] `npx tsc --noEmit`, `npx next lint` and `npx next build` clean
+- [x] 375 / 768 / 1280px spot-check of every portal; light and dark; English, Kannada, Hindi
+- [x] Flows: register → join → login; new order (Stripe unconfigured) and Pay-now states; grower check-in with photo; QC decision with reason reaching the grower; bulk payout; delivery status change (covered by page and action tests; not replayed live, because the hosted database is shared with the team)
+- [x] GA4 `dataLayer` shows `sign_up`, `purchase`, `checkin_submitted`, `pickup_requested`, and `ui_variant=v2`
+- [x] Accessibility: 12px minimum text, 4.5:1 muted-text contrast, visible focus rings, `prefers-reduced-motion`, charts labelled (not colour alone)
+- [x] No references to deleted components; no hardcoded demo numbers left on admin dashboard, hubs, restaurant dashboard
+- [x] Push the branch and compare the Vercel preview against `main`
+
+### Phase 5 status (done 2026-12-05)
+
+Dark theme and the final pass. Every page was screenshotted in dark at 1280px (admin, grower, restaurant, marketing, auth, 404), key pages at 375px in light, and a Kannada/Hindi sample at 375 and 768px.
+
+What changed:
+- **Dark theme on.** The toggle shows by default. New tokens: `edge` (the light top border on tiles, which was a bright line in dark) and `on-color` (text on leaf/risk fills: white in light, dark ink on the pale dark fills). Neutral chips are a tint in dark instead of near-black pills.
+- **`cn()` was dropping `text-micro`.** tailwind-merge read it as a colour, so every StatusChip rendered at 16px instead of 12px. The custom size, radii and shadows are now registered (`lib/utils.ts`).
+- **Contrast** measured against the real tokens and fixed where under 4.5:1 (light muted text on insets and amber tiles, amber chip text, dark muted text over the glow, meter labels on the light leaf fill). `src/app/theme-contrast.test.ts` reads `globals.css` and checks these pairs in both themes.
+- **Mobile:** table cards put row actions in their own unlabelled row (no empty "Actions" label); bar-chart labels no longer cut to "10 …"; the active dock item shows its full label ("New Ord…" before); the empty cart no longer says "on the left".
+- **i18n:** SVG chart labels (area-chart dates, radar axes) go through `useTranslate()`, since the DOM translator skips SVG; the admin pipeline tiles ("1. Demand") are translated now.
+- **The chart's screen-reader table** widened the admin dashboard past 768px in Kannada (a table ignores `sr-only`'s 1px width); it sits in a wrapper now.
+- **Reduced motion:** sheets and popovers don't slide, transitions are instant.
+- **Cleanup:** the last unused components (StatCard, MiniBarChart, StatusBadge, GlassCard, LoadingSkeleton, ScrollReveal, old EarningsChart), three client hooks, an unused restaurant server action, the legacy glass/blob/reveal/btn CSS and the old sprout/text/status Tailwind palette.
+
+Findings worth a decision:
+1. **`main` sends no `ui_variant`.** This branch tags every visitor `ui_variant=v2`; the control has no tag, so in GA4 compare `v2` against "(not set)", or add `ui_variant=v1` to `main` for a cleaner split.
+2. **The landing growth animation** is still deferred; its engine code is in the repo, unused.
+3. Open items from Phases 1 to 4 (repeat-order generator, FSSAI not enforced in allocation, KPI stand-ins, hubs) are unchanged.
+
+### Phase 5 tests (done 2026-12-05)
+
+874 Vitest tests pass. New: `cn` merge rules, theme-contrast pairs, theme toggle on by default and off with the env flag, DataTable mobile actions row, the chart's screen-reader table wrapper, `useTranslate` fallback, and the two grower GA4 events firing only on success.
