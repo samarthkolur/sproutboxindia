@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { fail, ok, parseError } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { allocateSchema } from "@/lib/schemas";
+import { TX_OPTIONS } from "@/lib/transaction";
 
 export async function POST(request: Request) {
   try {
@@ -21,17 +22,21 @@ export async function POST(request: Request) {
       return fail("Production plan is not in DRAFT status", "VALIDATION_ERROR", 422);
     }
 
+    // Look growers up once, before the transaction, so it only holds the writes.
+    const wanted = input.allocations.filter((allocation) => allocation.trayCount > 0);
+    const growers = await prisma.grower.findMany({
+      where: { id: { in: wanted.map((allocation) => allocation.growerId) }, isActive: true },
+      select: { id: true, userId: true },
+    });
+    const growerById = new Map(growers.map((grower) => [grower.id, grower]));
+    const allocations = wanted.filter((allocation) => growerById.has(allocation.growerId));
+
+    const harvestBy = plan.harvestDate.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+
     const result = await prisma.$transaction(async (tx) => {
       const tasks = [];
 
-      for (const allocation of input.allocations) {
-        if (allocation.trayCount <= 0) continue;
-
-        const grower = await tx.grower.findUnique({
-          where: { id: allocation.growerId },
-        });
-        if (!grower || !grower.isActive) continue;
-
+      for (const allocation of allocations) {
         const task = await tx.task.create({
           data: {
             planId: input.planId,
@@ -48,23 +53,21 @@ export async function POST(request: Request) {
           },
           include: { batches: true },
         });
+        tasks.push(task);
+      }
 
-        // Notify grower of new task
-        await tx.notification.create({
-          data: {
-            userId: grower.userId,
+      // Notify each grower of their new task, in one query.
+      if (allocations.length > 0) {
+        await tx.notification.createMany({
+          data: allocations.map((allocation) => ({
+            userId: growerById.get(allocation.growerId)!.userId,
             title: "New trays assigned 🌱",
             message: `You have been assigned ${allocation.trayCount} ${plan.order.cropType} tray${
               allocation.trayCount > 1 ? "s" : ""
-            } to sow. Harvest by ${plan.harvestDate.toLocaleDateString("en-IN", {
-              month: "short",
-              day: "numeric",
-            })}.`,
-            type: "TASK_ASSIGNED",
-          },
+            } to sow. Harvest by ${harvestBy}.`,
+            type: "TASK_ASSIGNED" as const,
+          })),
         });
-
-        tasks.push(task);
       }
 
       // Mark production plan as ACTIVE after allocation
@@ -74,7 +77,7 @@ export async function POST(request: Request) {
       });
 
       return tasks;
-    });
+    }, TX_OPTIONS);
 
     return ok(result, 201);
   } catch (error) {

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { fail, ok, parseError } from "@/lib/api";
 import { calculateProductionPlan } from "@/lib/business";
 import { prisma } from "@/lib/prisma";
+import { TX_OPTIONS } from "@/lib/transaction";
 import { demandSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
       }
 
       return plans;
-    });
+    }, TX_OPTIONS);
 
     return ok(created, 201);
   } catch (error) {

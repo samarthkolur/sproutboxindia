@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { fail, ok, parseError } from "@/lib/api";
 import { createHarvestPayout, updateGrowerScores } from "@/lib/business";
 import { prisma } from "@/lib/prisma";
+import { TX_OPTIONS } from "@/lib/transaction";
 import { harvestSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
       }
 
       return updatedBatch;
-    });
+    }, TX_OPTIONS);
 
     await updateGrowerScores(batch.task.growerId);
     return ok(result);

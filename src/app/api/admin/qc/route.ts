@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { fail, ok, parseError } from "@/lib/api";
 import { updateGrowerScores } from "@/lib/business";
 import { prisma } from "@/lib/prisma";
+import { TX_OPTIONS } from "@/lib/transaction";
 import { qcSchema } from "@/lib/schemas";
 
 export async function GET() {
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
       });
 
       return checkIn;
-    });
+    }, TX_OPTIONS);
 
     if (nextStatus === BatchStatus.REJECTED) {
       await updateGrowerScores(batch.task.growerId);
