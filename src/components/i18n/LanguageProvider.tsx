@@ -240,3 +240,16 @@ export function useLanguage() {
 
   return context;
 }
+
+/**
+ * The translator for text the DOM pass cannot reach (SVG chart labels are
+ * skipped). Falls back to English outside the provider, so charts still
+ * render in tests and isolated previews.
+ */
+export function useTranslate(): (value: string) => string {
+  return useContext(LanguageContext)?.t ?? identity;
+}
+
+function identity(value: string) {
+  return value;
+}

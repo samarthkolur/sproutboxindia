@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useTranslate } from "@/components/i18n/LanguageProvider";
 import { Area, AreaChart as RechartsArea, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export interface AreaDatum {
@@ -25,6 +26,7 @@ export function AreaChart({
   ariaLabel: string;
 }) {
   const gradientId = useId().replace(/:/g, "");
+  const t = useTranslate();
 
   return (
     <div role="img" aria-label={ariaLabel} style={{ height }}>
@@ -37,14 +39,14 @@ export function AreaChart({
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} strokeDasharray="3 4" stroke="rgb(var(--c-hairline))" />
-          <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={false} minTickGap={24} />
+          <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={false} minTickGap={24} tickFormatter={(label: string) => t(label)} />
           <YAxis tick={TICK} tickLine={false} axisLine={false} width={48} tickFormatter={(v: number) => format(v)} />
           <Tooltip
             cursor={{ stroke: "rgb(var(--c-ink-muted))", strokeDasharray: "3 3" }}
             content={({ active, payload, label }) =>
               active && payload?.length ? (
                 <div className="rounded-xl bg-panel-solid px-3 py-2 text-micro shadow-pop ring-1 ring-hairline">
-                  <p className="font-medium text-ink">{label}</p>
+                  <p className="font-medium text-ink">{t(String(label))}</p>
                   <p className="text-ink-soft">
                     {seriesLabel} <span className="font-medium tabular-nums text-ink">{format(Number(payload[0].value))}</span>
                   </p>

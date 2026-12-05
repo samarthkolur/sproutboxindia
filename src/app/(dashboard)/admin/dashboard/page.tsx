@@ -53,7 +53,10 @@ export default async function AdminDashboard() {
                   )}
                 >
                   <span className="flex items-center justify-between text-sm text-ink-soft">
-                    <span>{`${index + 1}. ${step.label}`}</span>
+                    {/* Number and name as separate text so the name gets translated. */}
+                    <span>
+                      <span className="tabular-nums">{`${index + 1}.`}</span> {step.label}
+                    </span>
                     <ArrowRight className="h-4 w-4 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                   <span className="mt-2 text-3xl font-light leading-none tabular-nums text-ink">{count}</span>
