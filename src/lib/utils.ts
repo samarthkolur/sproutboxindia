@@ -1,5 +1,19 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// tailwind-merge only knows Tailwind's default scale. Without this it reads
+// `text-micro` as a colour, so `cn("text-micro", "text-good")` silently drops
+// the size (every StatusChip rendered at 16px). Register the custom tokens
+// from tailwind.config.ts so they merge as the right group.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["micro"],
+      radius: ["tile", "panel", "shell"],
+      shadow: ["panel", "pop"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
