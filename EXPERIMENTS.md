@@ -31,6 +31,30 @@ All defined in `src/lib/experiments/config.ts`.
 | `nav_cta_label` | Navbar button: "Get Started" vs "Join the Network" | draft | `cta_click` (location = nav) |
 | `grower_form_length` | `/join/grower`: 5 steps vs 3 steps (space + kit together, no review, UPI added later from the profile) | draft | `sign_up` (method = grower) |
 
+## Whole-site UI test (old UI vs redesign)
+
+Separate from the experiments above. This site (`main`) is the current UI and
+always tags visitors `ui_variant=v1`. The redesign lives on the `ui-rework`
+branch, deployed at
+https://sproutboxindia-git-ui-rework-samarthkolurs-projects.vercel.app, and
+tags `ui_variant=v2`.
+
+- **Split:** `src/lib/experiments/ui-split.ts`, used by `src/middleware.ts`.
+  On entry pages (`/`, `/about`, `/login`, `/register`, `/join/*`) half of new
+  visitors are redirected to the v2 site. The `sb_vid` cookie keeps each visitor
+  on the same side. Bots and signed-in visitors are never redirected, and
+  dashboards are left alone.
+- **Turn it off:** set `status: "paused"` in `UI_SPLIT` (everyone stays on v1).
+  **Pick a winner:** `status: "concluded"` with `winner: "v1"` or `"v2"`.
+- **Override the v2 address:** env var `UI_V2_URL`.
+- **QA (outside production):** `?sb_force=ui_version:v2` or `ui_version:v1`.
+- **Reading results:** it is not in the registry, so it sends no
+  `experiment_exposure`. Compare by the `ui_variant` user property instead:
+  register `ui_variant` as a user-scoped custom dimension in GA4, then in
+  Explore use it as rows against `sign_up`, `purchase`, `checkin_submitted`,
+  `pickup_requested` and engagement. Visitors sent to v2 never see this site's
+  hero experiments, so those keep reporting on v1 traffic only.
+
 ## Starting, stopping and ending an experiment
 
 Edit the `status` in `config.ts` and deploy:
@@ -83,7 +107,8 @@ Works in development automatically; in production only if `ALLOW_FORCE_VARIANT=t
 In **GA4 Admin → Custom definitions**:
 
 - **User-scoped custom dimensions**: one per experiment, with user property
-  `exp_hero_headline`, `exp_hero_cta_order`, `exp_nav_cta_label`, `exp_grower_form_length`.
+  `exp_hero_headline`, `exp_hero_cta_order`, `exp_nav_cta_label`, `exp_grower_form_length`,
+  plus `ui_variant` for the whole-site UI test.
 - **Event-scoped custom dimensions**: `experiment`, `variant`, `location`, `target`.
 - Mark `sign_up` and `cta_click` as **key events** if they aren't already.
 

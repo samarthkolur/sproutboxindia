@@ -9,6 +9,7 @@ import {
   VISITOR_HEADER,
   forceAllowed,
 } from "@/lib/experiments/constants";
+import { forcedUiVariant, uiSplitTarget } from "@/lib/experiments/ui-split";
 
 const roleRoutes: Record<string, string> = {
   GROWER: "/grower/dashboard",
@@ -69,34 +70,55 @@ function authRedirect(
   return null;
 }
 
+function visitorCookieOptions() {
+  return {
+    maxAge: NINETY_DAYS,
+    sameSite: "lax" as const,
+    path: "/",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  };
+}
+
 /**
  * A/B testing: gives every visitor a first-party random id (sb_vid) that
  * server components use to pick experiment variants, flags bots, and
  * forwards QA overrides (?sb_force=exp:variant, ?sb_force=clear).
  */
-function withExperiments(req: NextRequest): NextResponse {
+function withExperiments(req: NextRequest, isLoggedIn: boolean): NextResponse {
   const existing = req.cookies.get(VISITOR_COOKIE)?.value;
   const vid = existing ?? crypto.randomUUID();
+  const isBot = BOT_UA.test(req.headers.get("user-agent") ?? "");
+  const forceParam = forceAllowed() ? req.nextUrl.searchParams.get("sb_force") : null;
+
+  // Whole-site UI test: half of new visitors go to the redesigned deployment.
+  // The visitor id cookie keeps them in the same half on later visits.
+  const v2Target = uiSplitTarget({
+    visitorId: vid,
+    pathname: req.nextUrl.pathname,
+    search: req.nextUrl.search,
+    isBot,
+    isLoggedIn,
+    forced: forceAllowed() ? forcedUiVariant(forceParam ?? req.cookies.get(FORCE_COOKIE)?.value) : undefined,
+  });
+  if (v2Target) {
+    const redirect = NextResponse.redirect(v2Target, 307);
+    if (!existing) redirect.cookies.set(VISITOR_COOKIE, vid, visitorCookieOptions());
+    return redirect;
+  }
 
   const forwarded = new Headers(req.headers);
   forwarded.set(VISITOR_HEADER, vid);
   forwarded.delete(BOT_HEADER);
   forwarded.delete(FORCE_HEADER);
-  if (BOT_UA.test(req.headers.get("user-agent") ?? "")) forwarded.set(BOT_HEADER, "1");
+  if (isBot) forwarded.set(BOT_HEADER, "1");
 
-  const forceParam = forceAllowed() ? req.nextUrl.searchParams.get("sb_force") : null;
   if (forceParam && forceParam !== "clear") forwarded.set(FORCE_HEADER, forceParam);
 
   const res = NextResponse.next({ request: { headers: forwarded } });
 
   if (!existing) {
-    res.cookies.set(VISITOR_COOKIE, vid, {
-      maxAge: NINETY_DAYS,
-      sameSite: "lax",
-      path: "/",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    });
+    res.cookies.set(VISITOR_COOKIE, vid, visitorCookieOptions());
   }
 
   // Keep a QA override for the rest of the browser session.
@@ -108,7 +130,7 @@ function withExperiments(req: NextRequest): NextResponse {
 
 export default auth((req) => {
   const redirect = authRedirect(req.nextUrl, !!req.auth, req.auth?.user?.role);
-  return redirect ?? withExperiments(req);
+  return redirect ?? withExperiments(req, !!req.auth);
 });
 
 export const config = {

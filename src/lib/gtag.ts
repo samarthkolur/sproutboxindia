@@ -4,7 +4,9 @@ export const GA_MEASUREMENT_ID =
 // Which UI this build is, for the A/B test against the ui-rework branch
 // ("v2"). Sent as a GA4 user property on every page view; register
 // ui_variant as a user-scoped custom dimension to compare the two.
-export const UI_VARIANT = process.env.NEXT_PUBLIC_UI_VARIANT || "v1";
+// Fixed on purpose, not read from the environment: Vercel env vars can be
+// shared across branches, and main must always report itself as v1.
+export const UI_VARIANT = "v1";
 
 // The inline GA4 bootstrap. ui_variant is set before config, so the first
 // page view already carries it.
