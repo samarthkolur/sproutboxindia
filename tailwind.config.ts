@@ -89,33 +89,6 @@ const config: Config = {
           4: c("ink-soft"),
           5: c("good"),
         },
-
-        // ── Legacy palette (kept until every page is converted) ──────────
-        sprout: {
-          50: "#F4FCF6",
-          100: "#EAFBEF",
-          200: "#D8F3DC",
-          300: "#B7E4C7",
-          400: "#95D5B2",
-          500: "#74C69D",
-          600: "#52B788",
-          700: "#40916C",
-          800: "#2D6A4F",
-          900: "#1A3A2E",
-          950: "#1B4332",
-        },
-        text: {
-          primary: "#1B1F1D",
-          secondary: "#4A5250",
-          muted: "#8A9490",
-          inverse: "#FFFFFF",
-        },
-        status: {
-          success: "#52B788",
-          warning: "#F59E0B",
-          error: "#EF4444",
-          info: "#3B82F6",
-        },
       },
       fontFamily: {
         // Outfit has no Kannada/Devanagari glyphs, so those scripts get their own faces.
