@@ -65,8 +65,10 @@ export function BottomDock({ role, badges }: { role: Role; badges: NavBadges }) 
               className={cn(
                 "relative flex min-w-0 items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-medium transition-[flex-grow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50",
                 // Only the active item shows its label: five labels never fit
-                // on a phone, least of all in Kannada.
-                active ? "flex-[2.2] bg-brand px-3 text-brand-ink" : "flex-1 px-1 text-ink-soft"
+                // on a phone, least of all in Kannada. It takes the width its
+                // label needs (a fixed share cut "New Order" to "New Ord…"),
+                // capped so the icons keep room; past the cap it truncates.
+                active ? "max-w-[55%] flex-none bg-brand px-3.5 text-brand-ink" : "flex-1 px-1 text-ink-soft"
               )}
             >
               <span className="relative shrink-0">

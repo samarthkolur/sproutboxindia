@@ -178,7 +178,7 @@ export function NewOrderClient({ initialCart, initialRecurrence }: { initialCart
                   <ShoppingCart className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <p className="text-sm font-medium text-ink">Your order is empty</p>
-                <p className="mx-auto mt-1 max-w-[16rem] text-micro text-ink-muted">Choose a crop on the left to start.</p>
+                <p className="mx-auto mt-1 max-w-[16rem] text-micro text-ink-muted">Add a crop to start.</p>
               </div>
             ) : (
               <>
