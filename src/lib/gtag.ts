@@ -2,8 +2,10 @@ export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-3S2T96R14P";
 
 // Which UI this build is. Sent as a GA4 user property so the two deployments
-// (main = no property, this branch = "v2") can be compared in reports.
-export const UI_VARIANT = process.env.NEXT_PUBLIC_UI_VARIANT || "v2";
+// (main = "v1", this branch = "v2") can be compared in reports. Fixed on
+// purpose, not read from the environment: Vercel env vars can be shared
+// across branches, and this branch must always report itself as v2.
+export const UI_VARIANT = "v2";
 
 declare global {
   interface Window {
