@@ -1,5 +1,5 @@
 import Script from "next/script";
-import { GA_MEASUREMENT_ID } from "@/lib/gtag";
+import { GA_MEASUREMENT_ID, gaInitScript } from "@/lib/gtag";
 
 export function GoogleAnalytics() {
   return (
@@ -12,15 +12,7 @@ export function GoogleAnalytics() {
         id="google-analytics"
         strategy="afterInteractive"
         dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_MEASUREMENT_ID}', {
-              page_path: window.location.pathname,
-              send_page_view: true,
-            });
-          `,
+          __html: gaInitScript(),
         }}
       />
     </>

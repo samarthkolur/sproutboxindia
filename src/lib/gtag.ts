@@ -1,6 +1,26 @@
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-3S2T96R14P";
 
+// Which UI this build is, for the A/B test against the ui-rework branch
+// ("v2"). Sent as a GA4 user property on every page view; register
+// ui_variant as a user-scoped custom dimension to compare the two.
+export const UI_VARIANT = process.env.NEXT_PUBLIC_UI_VARIANT || "v1";
+
+// The inline GA4 bootstrap. ui_variant is set before config, so the first
+// page view already carries it.
+export function gaInitScript() {
+  return `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('set', 'user_properties', { ui_variant: '${UI_VARIANT}' });
+    gtag('config', '${GA_MEASUREMENT_ID}', {
+      page_path: window.location.pathname,
+      send_page_view: true,
+    });
+  `;
+}
+
 declare global {
   interface Window {
     dataLayer: unknown[];
