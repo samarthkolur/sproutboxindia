@@ -113,26 +113,29 @@ export function BarPairChart({
           })}
         </div>
 
-        {/* Screen-reader equivalent of the chart */}
-        <table className="sr-only">
-          <caption>{ariaLabel}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Period</th>
-              <th scope="col">{aLabel}</th>
-              <th scope="col">{bLabel}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((datum) => (
-              <tr key={datum.label}>
-                <th scope="row">{datum.label}</th>
-                <td>{format(datum.a)}</td>
-                <td>{format(datum.b)}</td>
+        {/* Screen-reader equivalent of the chart. sr-only sits on a wrapper:
+            a table ignores the 1px width and grew past the viewport in Kannada. */}
+        <div className="sr-only">
+          <table>
+            <caption>{ariaLabel}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Period</th>
+                <th scope="col">{aLabel}</th>
+                <th scope="col">{bLabel}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.map((datum) => (
+                <tr key={datum.label}>
+                  <th scope="row">{datum.label}</th>
+                  <td>{format(datum.a)}</td>
+                  <td>{format(datum.b)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

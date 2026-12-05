@@ -96,6 +96,13 @@ describe("BarPairChart", () => {
     expect(within(tuesday).getAllByRole("cell").map((c) => c.textContent)).toEqual(["20 kg", "15 kg"]);
   });
 
+  it("hides the screen-reader table through a wrapper, since a table ignores sr-only's 1px width", () => {
+    render(<BarPairChart {...props} />);
+    const table = screen.getByRole("table", { name: "Ordered vs delivered kg" });
+    expect(table).not.toHaveClass("sr-only");
+    expect(table.parentElement).toHaveClass("sr-only");
+  });
+
   it("shows a tooltip on hover and on keyboard focus, and hides it after", () => {
     const { container } = render(<BarPairChart {...props} />);
     const columns = container.querySelectorAll<HTMLElement>('[role="img"] > [tabindex="0"]');
