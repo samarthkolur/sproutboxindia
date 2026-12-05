@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { requestOrigin } from "@/lib/request-origin";
 
 const roleRoutes: Record<string, string> = {
   GROWER: "/grower/dashboard",
@@ -13,6 +14,9 @@ export default auth((req) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
   const userRole = req.auth?.user?.role;
+  // Redirect on the address the visitor used: next-auth rewrites nextUrl to
+  // AUTH_URL, which sent this deployment's visitors to production and looped.
+  const origin = requestOrigin(req.headers, nextUrl.origin);
 
   const isProtected = protectedPrefixes.some((prefix) =>
     nextUrl.pathname.startsWith(prefix)
@@ -25,20 +29,20 @@ export default auth((req) => {
   // Redirect logged-in users away from auth pages to their dashboard
   if (isAuthPage && isLoggedIn && userRole) {
     return NextResponse.redirect(
-      new URL(roleRoutes[userRole] || "/", nextUrl)
+      new URL(roleRoutes[userRole] || "/", origin)
     );
   }
 
   // Redirect /dashboard to the specific role dashboard
   if (nextUrl.pathname === "/dashboard" && isLoggedIn && userRole) {
     return NextResponse.redirect(
-      new URL(roleRoutes[userRole] || "/", nextUrl)
+      new URL(roleRoutes[userRole] || "/", origin)
     );
   }
 
   // Redirect unauthenticated users to login
   if (isProtected && !isLoggedIn) {
-    const loginUrl = new URL("/login", nextUrl);
+    const loginUrl = new URL("/login", origin);
     loginUrl.searchParams.set("callbackUrl", nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
@@ -55,7 +59,7 @@ export default auth((req) => {
     // Check if user is accessing their allowed section
     if (!nextUrl.pathname.startsWith(allowedPrefix)) {
       return NextResponse.redirect(
-        new URL(roleRoutes[userRole] || "/", nextUrl)
+        new URL(roleRoutes[userRole] || "/", origin)
       );
     }
   }
