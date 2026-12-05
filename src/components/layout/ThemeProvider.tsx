@@ -14,10 +14,9 @@ export type Theme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "sproutbox-theme";
 
-// Dark values exist (globals.css) but only the new shell and shared components
-// use tokens so far. Converted pages are dark-ready; the toggle stays hidden
-// until Phase 5 flips this flag on.
-export const DARK_TOGGLE_ENABLED = process.env.NEXT_PUBLIC_ENABLE_DARK === "1";
+// Every page is on tokens and was checked in dark (Phase 5), so the toggle is
+// on. Set NEXT_PUBLIC_ENABLE_DARK=0 to hide it and force the light theme.
+export const DARK_TOGGLE_ENABLED = process.env.NEXT_PUBLIC_ENABLE_DARK !== "0";
 
 // Runs before first paint so there is no light-to-dark flash.
 export const themeInitScript = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='dark'||'${DARK_TOGGLE_ENABLED ? "1" : "0"}'!=='1')t='light';var r=document.documentElement;r.setAttribute('data-theme',t);r.classList.toggle('dark',t==='dark');}catch(e){}})();`;

@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { THEME_STORAGE_KEY, ThemeProvider, themeInitScript, useTheme } from "./ThemeProvider";
+import { ThemeToggle } from "./ThemeToggle";
 
 function Probe() {
   const { theme, toggleTheme, setTheme } = useTheme();
@@ -84,11 +85,17 @@ describe("ThemeProvider", () => {
 });
 
 describe("themeInitScript", () => {
-  it("forces light while the dark toggle is disabled, even if dark was stored", () => {
+  it("restores a stored dark theme before first paint", () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
     new Function(themeInitScript)();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement).toHaveClass("dark");
+  });
+
+  it("starts light when nothing is stored", () => {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    new Function(themeInitScript)();
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    expect(document.documentElement).not.toHaveClass("dark");
   });
 
   it("never throws when storage is unavailable", () => {
@@ -101,5 +108,40 @@ describe("themeInitScript", () => {
     } finally {
       Storage.prototype.getItem = original;
     }
+  });
+});
+
+describe("ThemeToggle", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("is shown by default and flips the theme", () => {
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>
+    );
+    act(() => screen.getByRole("button", { name: "Switch to dark theme" }).click());
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeInTheDocument();
+  });
+
+  it("can be switched off with NEXT_PUBLIC_ENABLE_DARK=0, which also forces light", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_DARK", "0");
+    vi.resetModules();
+    const provider = await import("./ThemeProvider");
+    const { ThemeToggle: Toggle } = await import("./ThemeToggle");
+    const { container } = render(
+      <provider.ThemeProvider>
+        <Toggle />
+      </provider.ThemeProvider>
+    );
+    expect(container.querySelector("button")).toBeNull();
+
+    window.localStorage.setItem(provider.THEME_STORAGE_KEY, "dark");
+    new Function(provider.themeInitScript)();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 });
