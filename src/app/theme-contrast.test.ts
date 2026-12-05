@@ -15,7 +15,7 @@ function block(selector: string) {
 
 function tokens(selector: string): Record<string, RGB> {
   const out: Record<string, RGB> = {};
-  for (const m of block(selector).matchAll(/--c-([a-z-]+):\s*(\d+) (\d+) (\d+);/g)) {
+  for (const m of Array.from(block(selector).matchAll(/--c-([a-z-]+):\s*(\d+) (\d+) (\d+);/g))) {
     out[m[1]] = [Number(m[2]), Number(m[3]), Number(m[4])];
   }
   return out;
