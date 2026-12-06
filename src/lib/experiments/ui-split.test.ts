@@ -64,3 +64,9 @@ test("the split is configured 50/50 and running", () => {
   assert.equal(UI_SPLIT.status, "running");
   assert.deepEqual(UI_SPLIT.variants.map((v) => [v.key, v.weight]), [["v1", 0.5], ["v2", 0.5]]);
 });
+
+test("a login reached from a protected page (callbackUrl) is never moved, so the sites can't loop", () => {
+  const visitorId = ids.find((id) => uiSplitTarget({ ...base, visitorId: id }))!;
+  assert.equal(uiSplitTarget({ ...base, visitorId, pathname: "/login", search: "?callbackUrl=%2Fadmin%2Fdashboard" }), null);
+  assert.notEqual(uiSplitTarget({ ...base, visitorId, pathname: "/login", search: "" }), null);
+});
