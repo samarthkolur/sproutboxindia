@@ -2,6 +2,7 @@ import { subWeeks } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { isLate, qcPassPercent, weeklyTotals, type PipelineCounts } from "@/lib/admin";
 import type { KpiSnapshot } from "@/lib/kpi";
+import { summarizeDesignSurvey, summarizeRestaurantFeedback } from "@/lib/feedback-insights";
 import { OrderStatus } from "@prisma/client";
 
 // Server-only reads for the admin portal. Like the grower and restaurant reads they do not
@@ -419,5 +420,25 @@ export async function getAdminAnalytics(now: Date = new Date()) {
       .sort((a, b) => b.quality - a.quality),
     rating: ratings._avg.rating,
     ratingCount: ratings._count,
+  };
+}
+
+/** Everything the admin Feedback page shows: the design survey and restaurant order reviews. */
+export async function getFeedbackInsights() {
+  const [survey, reviews] = await Promise.all([
+    prisma.designFeedback.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { choice: true, role: true, rating: true, reasons: true, comment: true, device: true, createdAt: true },
+    }),
+    prisma.feedback.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { rating: true, notes: true, createdAt: true, restaurant: { select: { businessName: true } } },
+    }),
+  ]);
+  return {
+    design: summarizeDesignSurvey(survey),
+    restaurants: summarizeRestaurantFeedback(
+      reviews.map((r) => ({ rating: r.rating, notes: r.notes, createdAt: r.createdAt, restaurantName: r.restaurant.businessName }))
+    ),
   };
 }

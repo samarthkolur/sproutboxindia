@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  MessageSquareHeart,
   BookOpen,
   CheckCircle2,
   ClipboardList,
@@ -115,6 +116,7 @@ export const NAV_GROUPS: Record<Role, NavGroup[]> = {
       items: [
         { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
         { label: "KPI Scorecard", href: "/admin/kpis", icon: Gauge },
+        { label: "Feedback", href: "/admin/feedback", icon: MessageSquareHeart },
       ],
     },
   ],

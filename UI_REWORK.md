@@ -379,6 +379,11 @@ Nav grouped as in the Shell section. Badges: Demand (confirmed orders without a 
   - **Verdelo:** V4 (the page's job), V2, V5.
   - **Fix:** no time dimension or charts today; overlaps the dashboard KPIs, so remove the duplicates.
   - **Data:** new time-bucketed aggregation actions.
+- [x] **`/admin/feedback`**
+  - **Layout:** underline Tabs: Design survey · Restaurant feedback. Survey: 4 StatTiles (prefer new with weekly sparkline, prefer old, star rating, responses); split bars for everyone, by role and by device; reasons for each answer as Meters; star distribution; latest comments with a choice chip. Restaurant feedback: StatTiles; "What keeps coming up" theme rows (mentions Meter, sentiment chip, average stars, an example quote); repeated comments; latest reviews.
+  - **Verdelo:** V2, V6.
+  - **New:** answers to "Do you like the new design, or do you prefer the old one?" (`DesignFeedback` table); themes found from review tags and words, across both site versions.
+  - **Data:** `getFeedbackInsights` in admin-data; summaries in `src/lib/feedback-insights.ts`.
 - [x] **`/admin/kpis`**
   - **Layout:** 7 StatTiles (tint by status: good / watch amber / no data grey), big number, thin target Meter, caption; sparkline only where a series can be computed (kg delivered, MRR); the long text table becomes a "Definitions" accordion.
   - **Verdelo:** V2, V1, V6.

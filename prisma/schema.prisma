@@ -24,8 +24,8 @@ model User {
 }
 
 model Grower {
-  id              String   @id @default(cuid())
-  userId          String   @unique
+  id              String    @id @default(cuid())
+  userId          String    @unique
   phone           String
   address         String
   city            String
@@ -33,7 +33,7 @@ model Grower {
   lat             Float?
   lng             Float?
   clusterId       String?
-  kitSize         Int      @default(5)
+  kitSize         Int       @default(5)
   spaceAvailable  Int?
   spacePhotoUrl   String?
   bankAccount     String?
@@ -41,15 +41,15 @@ model Grower {
   upiId           String?
   fssaiRegNumber  String?
   fssaiVerifiedAt DateTime?
-  yieldScore      Float    @default(0.5)
-  qualityScore    Float    @default(0.5)
-  timelinessScore Float    @default(0.5)
-  compositeScore  Float    @default(0.5)
-  totalEarnings   Float    @default(0)
-  isActive        Boolean  @default(true)
-  joinedAt        DateTime @default(now())
-  cluster         Cluster? @relation(fields: [clusterId], references: [id])
-  user            User     @relation(fields: [userId], references: [id])
+  yieldScore      Float     @default(0.5)
+  qualityScore    Float     @default(0.5)
+  timelinessScore Float     @default(0.5)
+  compositeScore  Float     @default(0.5)
+  totalEarnings   Float     @default(0)
+  isActive        Boolean   @default(true)
+  joinedAt        DateTime  @default(now())
+  cluster         Cluster?  @relation(fields: [clusterId], references: [id])
+  user            User      @relation(fields: [userId], references: [id])
   payouts         Payout[]
   tasks           Task[]
 }
@@ -315,4 +315,27 @@ enum DeliveryStatus {
   IN_TRANSIT
   DELIVERED
   FAILED
+}
+
+// Answers to "Do you like the new design, or do you prefer the old one?"
+// asked of restaurants and growers after the redesign. Anonymous by default;
+// userId is kept when the person was signed in.
+model DesignFeedback {
+  id        String       @id @default(cuid())
+  userId    String?
+  role      Role?
+  choice    DesignChoice
+  rating    Int?
+  reasons   String[]
+  comment   String?
+  device    String?
+  createdAt DateTime     @default(now())
+
+  @@index([createdAt])
+}
+
+enum DesignChoice {
+  NEW
+  OLD
+  NO_PREFERENCE
 }
