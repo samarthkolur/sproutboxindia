@@ -30,6 +30,7 @@ import {
   BookOpen,
   Gauge,
   type LucideIcon,
+  MessageSquareHeart,
 } from "lucide-react";
 
 interface NavItem {
@@ -64,6 +65,7 @@ const roleNavItems: Record<string, NavItem[]> = {
     { label: "Deliveries", href: "/admin/deliveries", icon: Truck },
     { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
     { label: "KPI Scorecard", href: "/admin/kpis", icon: Gauge },
+    { label: "Feedback", href: "/admin/feedback", icon: MessageSquareHeart },
     { label: "Payouts", href: "/admin/payouts", icon: CreditCard },
   ],
 };
