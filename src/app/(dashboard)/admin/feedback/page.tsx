@@ -147,7 +147,7 @@ function DesignSurvey({ s }: { s: DesignSurveySummary }) {
         <StatTile
           label="Rating of the new design"
           icon={<Star />}
-          value={s.averageRating !== null ? `${s.averageRating} / 5` : "–"}
+          value={s.averageRating !== null ? `${s.averageRating.toFixed(1)} / 5` : "–"}
           tone={s.averageRating !== null && s.averageRating >= 4 ? "good" : "neutral"}
           caption={`From ${rated} ratings`}
         />
@@ -241,7 +241,7 @@ function RestaurantComments({ s }: { s: RestaurantFeedbackSummary }) {
         <StatTile
           label="Average rating"
           icon={<Star />}
-          value={s.averageRating !== null ? `${s.averageRating} / 5` : "–"}
+          value={s.averageRating !== null ? `${s.averageRating.toFixed(1)} / 5` : "–"}
           tone={s.averageRating !== null && s.averageRating >= 4 ? "good" : s.averageRating !== null && s.averageRating < 3 ? "watch" : "neutral"}
           caption="Across every reviewed order"
         />

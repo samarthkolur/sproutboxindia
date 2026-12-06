@@ -170,10 +170,10 @@ export const FEEDBACK_THEMES: { theme: string; tag?: (typeof FEEDBACK_TAGS)[numb
   { theme: "Quality", tag: "Quality", words: /\b(quality|tender|healthy|uniform|yellow\w*|damaged)\b/i },
   { theme: "Taste", words: /\b(taste\w*|tasty|flavou?r\w*|sweet|nutty|peppery|bitter|bland)\b/i },
   { theme: "Packaging", tag: "Packaging", words: /\b(packag\w*|box(es)?|container\w*|sturd\w*|crushed|leak\w*)\b/i },
-  { theme: "Delivery timing", tag: "On time", words: /\b(on time|late|early|delay\w*|morning|delivery|arrived)\b/i },
+  { theme: "Delivery timing", tag: "On time", words: /\b(on time|late|early|delay\w*|delivered|arrived)\b/i },
   { theme: "Quantity", words: /\b(quantity|weight|short|less than|more than|portion|kg)\b/i },
   { theme: "Price", words: /\b(price\w*|cost\w*|expensive|cheap|value)\b/i },
-  { theme: "Wants it regularly", words: /\b(weekly|regular\w*|again|every week|subscription|standing order)\b/i },
+  { theme: "Wants it regularly", words: /\b(weekly|regular\w*|every week|subscription|standing order|order more)\b/i },
 ];
 
 export interface FeedbackTheme {

@@ -113,3 +113,10 @@ describe("summarizeRestaurantFeedback", () => {
     expect(s).toMatchObject({ total: 0, averageRating: null, themes: [], repeatedComments: [], recent: [] });
   });
 });
+
+describe("theme words", () => {
+  it("does not count a time of day as a delivery-timing complaint", () => {
+    expect(themesOf("The boxes could be a little sturdier for the morning run.")).toEqual(["Packaging"]);
+    expect(themesOf("Arrived late again")).toEqual(["Delivery timing"]);
+  });
+});
