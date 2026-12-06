@@ -1,41 +1,40 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { linkLoadingKind, type LoadingKind } from "@/lib/loading-kind";
 import { Loader2, Sprout } from "lucide-react";
 
 const ACTION_TIMEOUT_MS = 1400;
+// Remote database reads can take several seconds; keep the card up until the new
+// page arrives instead of hiding it after 1.4s while the old page still shows.
+const PAGE_TIMEOUT_MS = 12000;
 const SHOW_DELAY_MS = 80;
 
-function shouldShowLoading(target: EventTarget | null) {
-  if (!(target instanceof Element)) return false;
+function loadingKind(target: EventTarget | null): LoadingKind {
+  if (!(target instanceof Element)) return null;
 
   const interactive = target.closest<HTMLElement>(
     "a[href], button, [role='button'], input[type='submit']"
   );
 
-  if (!interactive) return false;
-  if (interactive.closest("[data-no-global-loading]")) return false;
-  if (interactive.getAttribute("aria-disabled") === "true") return false;
-  if ("disabled" in interactive && interactive.disabled) return false;
+  if (!interactive) return null;
+  if (interactive.closest("[data-no-global-loading]")) return null;
+  if (interactive.getAttribute("aria-disabled") === "true") return null;
+  if ("disabled" in interactive && interactive.disabled) return null;
 
   const link = interactive.closest<HTMLAnchorElement>("a[href]");
   if (link) {
-    const href = link.getAttribute("href") || "";
-    const isModifiedClick =
-      link.target === "_blank" ||
-      href.startsWith("#") ||
-      href.startsWith("mailto:") ||
-      href.startsWith("tel:");
-
-    return !isModifiedClick;
+    if (link.hasAttribute("download")) return null;
+    return linkLoadingKind(link.getAttribute("href") || "", link.target, window.location);
   }
 
-  return true;
+  return "action";
 }
 
 export function GlobalLoadingIndicator() {
   const pathname = usePathname();
+  const search = useSearchParams()?.toString();
   const [visible, setVisible] = useState(false);
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,19 +45,20 @@ export function GlobalLoadingIndicator() {
       if (hideTimer.current) clearTimeout(hideTimer.current);
     };
 
-    const show = () => {
+    const show = (kind: Exclude<LoadingKind, null>) => {
       clearTimers();
       showTimer.current = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
-      hideTimer.current = setTimeout(() => setVisible(false), ACTION_TIMEOUT_MS);
+      hideTimer.current = setTimeout(() => setVisible(false), kind === "page" ? PAGE_TIMEOUT_MS : ACTION_TIMEOUT_MS);
     };
 
     const handleClick = (event: MouseEvent) => {
       if (event.defaultPrevented) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (shouldShowLoading(event.target)) show();
+      const kind = loadingKind(event.target);
+      if (kind) show(kind);
     };
 
-    const handleSubmit = () => show();
+    const handleSubmit = () => show("action");
 
     document.addEventListener("click", handleClick, true);
     document.addEventListener("submit", handleSubmit, true);
@@ -70,10 +70,12 @@ export function GlobalLoadingIndicator() {
     };
   }, []);
 
+  // The new page (or ?tab=) is on screen: hide the card.
   useEffect(() => {
     if (showTimer.current) clearTimeout(showTimer.current);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
     setVisible(false);
-  }, [pathname]);
+  }, [pathname, search]);
 
   if (!visible) return null;
 

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import "@/app/globals.css";
 import "leaflet/dist/leaflet.css";
@@ -45,7 +46,9 @@ export default function RootLayout({
         <LanguageProvider>
           {children}
           <FloatingLanguageToggle />
-          <GlobalLoadingIndicator />
+          <Suspense fallback={null}>
+            <GlobalLoadingIndicator />
+          </Suspense>
         </LanguageProvider>
       </body>
     </html>

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
-    "test": "tsx --test src/lib/experiments/assign.test.ts src/lib/ui-variant.test.ts src/lib/experiments/ui-split.test.ts"
+    "test": "tsx --test src/lib/experiments/assign.test.ts src/lib/ui-variant.test.ts src/lib/experiments/ui-split.test.ts src/lib/feedback-insights.test.ts src/lib/loading-kind.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
