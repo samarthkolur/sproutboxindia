@@ -316,3 +316,26 @@ enum DeliveryStatus {
   DELIVERED
   FAILED
 }
+
+// Answers to "Do you like the new design, or do you prefer the old one?"
+// asked of restaurants and growers after the redesign. Anonymous by default;
+// userId is kept when the person was signed in.
+model DesignFeedback {
+  id        String       @id @default(cuid())
+  userId    String?
+  role      Role?
+  choice    DesignChoice
+  rating    Int?
+  reasons   String[]
+  comment   String?
+  device    String?
+  createdAt DateTime     @default(now())
+
+  @@index([createdAt])
+}
+
+enum DesignChoice {
+  NEW
+  OLD
+  NO_PREFERENCE
+}
