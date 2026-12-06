@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Noto_Sans_Devanagari, Noto_Sans_Kannada, Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/app/globals.css";
@@ -58,7 +59,9 @@ export default function RootLayout({
         <Analytics />
         <ThemeProvider>
           <LanguageProvider>
-            <TopProgress />
+            <Suspense fallback={null}>
+              <TopProgress />
+            </Suspense>
             {children}
           </LanguageProvider>
         </ThemeProvider>
